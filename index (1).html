@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Idee Braccialetti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f7f5f0;
+    --thread: #eef1ef;
+    --accent: #a67c2e;
+    --accent-soft: rgba(166,124,46,0.14);
+    --ink: #1c2b27;
+    --muted: #6b7a76;
+    --danger: #b8433a;
+    --danger-soft: rgba(184,67,58,0.1);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding:32px 16px 64px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:8px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(28px,6vw,38px);
+    margin:0 0 6px;
+    letter-spacing:-0.01em;
+  }
+  .subtitle{
+    color:var(--muted);
+    font-size:14.5px;
+    max-width:420px;
+    text-align:center;
+    line-height:1.5;
+    margin-bottom:28px;
+  }
+  .card{
+    width:100%;
+    max-width:480px;
+    background:linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+    border:1px solid rgba(28,43,39,0.1);
+    border-radius:20px;
+    padding:28px 22px 26px;
+    box-shadow:0 20px 45px rgba(28,43,39,0.08);
+  }
+  .section-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 12px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .section-label .num{
+    color:var(--accent);
+  }
+
+  /* --- Bracelet thread + beads --- */
+  .thread-wrap{
+    position:relative;
+    padding:18px 6px 26px;
+    margin-bottom:6px;
+  }
+  .thread-svg{
+    position:absolute;
+    top:38px;
+    left:0;
+    width:100%;
+    height:40px;
+    pointer-events:none;
+  }
+  .beads-row{
+    position:relative;
+    display:flex;
+    justify-content:space-between;
+    gap:0;
+    z-index:2;
+  }
+  .bead-slot{
+    width:9.2%;
+    aspect-ratio:1/1;
+    border-radius:8px;
+    background:var(--thread);
+    border:2px solid rgba(28,43,39,0.12);
+    cursor:pointer;
+    position:relative;
+    transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    flex-shrink:0;
+  }
+  .bead-slot::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:6px;
+    background:inherit;
+  }
+  .bead-slot.filled{
+    border-color:rgba(0,0,0,0.2);
+    box-shadow:inset 0 2px 3px rgba(255,255,255,0.35), inset 0 -3px 4px rgba(0,0,0,0.2), 0 3px 6px rgba(28,43,39,0.15);
+  }
+  .bead-slot:hover{
+    transform:translateY(-3px);
+  }
+  .bead-slot.pearl-outline{
+    border-color:rgba(28,43,39,0.3);
+  }
+  .bead-index{
+    position:absolute;
+    bottom:-18px;
+    left:0;
+    right:0;
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9px;
+    color:var(--muted);
+    opacity:.7;
+  }
+  .clasp{
+    position:absolute;
+    top:50%;
+    width:14px;
+    height:14px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #e7cd8a, var(--accent) 60%, #8a6a2a 100%);
+    transform:translateY(-50%);
+    box-shadow:0 2px 4px rgba(28,43,39,0.3);
+  }
+  .clasp.left{ left:-16px; }
+  .clasp.right{ right:-16px; }
+
+  /* --- Palette --- */
+  .palette{
+    display:grid;
+    grid-template-columns:repeat(6, 1fr);
+    gap:10px;
+    margin-top:6px;
+  }
+  .swatch-btn{
+    background:none;
+    border:none;
+    padding:0;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:5px;
+  }
+  .swatch{
+    width:100%;
+    aspect-ratio:1/1;
+    border-radius:50%;
+    border:2px solid rgba(28,43,39,0.14);
+    box-shadow:inset 0 2px 3px rgba(255,255,255,0.35), inset 0 -3px 4px rgba(0,0,0,0.15);
+    transition:transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+  }
+  .swatch-btn.active .swatch{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-soft), inset 0 2px 3px rgba(255,255,255,0.35), inset 0 -3px 4px rgba(0,0,0,0.15);
+    transform:scale(1.08);
+  }
+  .swatch-btn.pearl .swatch{ border-color:rgba(28,43,39,0.35); }
+  .swatch-label{
+    font-size:9px;
+    line-height:1.15;
+    text-align:center;
+    color:var(--muted);
+    max-width:56px;
+  }
+  .swatch-btn.active .swatch-label{ color:var(--ink); }
+
+  /* --- Actions --- */
+  .actions{
+    display:flex;
+    gap:10px;
+    margin-top:26px;
+  }
+  button.primary, button.secondary{
+    flex:1;
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    padding:13px 14px;
+    border-radius:11px;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:transform .1s ease, opacity .15s ease;
+  }
+  button.primary{
+    background:var(--accent);
+    color:#1b1305;
+  }
+  button.primary:hover{ opacity:.92; }
+  button.secondary{
+    background:transparent;
+    border-color:rgba(28,43,39,0.16);
+    color:var(--ink);
+  }
+  button.secondary:hover{ background:rgba(28,43,39,0.05); }
+  button:active{ transform:scale(0.98); }
+  button:disabled{ opacity:.45; cursor:not-allowed; }
+
+  .toast{
+    margin-top:16px;
+    padding:12px 14px;
+    border-radius:10px;
+    background:var(--accent-soft);
+    border:1px solid rgba(201,162,75,0.35);
+    color:var(--ink);
+    font-size:13.5px;
+    display:none;
+    align-items:center;
+    gap:8px;
+  }
+  .toast.show{ display:flex; }
+  .toast.error{
+    background:var(--danger-soft);
+    border-color:rgba(193,82,74,0.4);
+  }
+
+  /* --- Hidden admin trigger: the clasp charm bottom of page --- */
+  .admin-trigger{
+    margin-top:36px;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:rgba(28,43,39,0.1);
+    border:none;
+    cursor:pointer;
+  }
+  .admin-trigger:hover{ background:rgba(28,43,39,0.25); }
+
+  /* --- Modal --- */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(10,16,14,0.75);
+    backdrop-filter:blur(3px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:50;
+  }
+  .modal-overlay.show{ display:flex; }
+  .modal{
+    background:var(--surface);
+    border:1px solid rgba(201,162,75,0.25);
+    border-radius:16px;
+    padding:26px 22px;
+    width:100%;
+    max-width:340px;
+    box-shadow:0 20px 50px rgba(28,43,39,0.18);
+  }
+  .modal h3{
+    font-family:'Fraunces', serif;
+    font-size:20px;
+    margin:0 0 14px;
+  }
+  .modal input{
+    width:100%;
+    padding:11px 12px;
+    border-radius:9px;
+    border:1px solid rgba(28,43,39,0.18);
+    background:rgba(28,43,39,0.035);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    font-size:14px;
+    margin-bottom:12px;
+  }
+  .modal input:focus{ outline:2px solid var(--accent); }
+  .modal-actions{ display:flex; gap:10px; }
+  .modal-error{
+    color:#e59a94;
+    font-size:12.5px;
+    margin:-6px 0 12px;
+    display:none;
+  }
+  .modal-error.show{ display:block; }
+  .modal-close-x{
+    position:absolute;
+    top:14px; right:16px;
+    background:none;border:none;color:var(--muted);
+    font-size:18px;cursor:pointer;
+  }
+
+  /* --- Admin gallery --- */
+  .gallery-overlay{
+    position:fixed;
+    inset:0;
+    background:var(--bg);
+    display:none;
+    flex-direction:column;
+    z-index:60;
+    overflow-y:auto;
+  }
+  .gallery-overlay.show{ display:flex; }
+  .gallery-header{
+    position:sticky;
+    top:0;
+    background:linear-gradient(180deg, var(--bg) 70%, transparent);
+    padding:20px 20px 12px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    z-index:2;
+  }
+  .gallery-title{
+    font-family:'Fraunces', serif;
+    font-size:22px;
+  }
+  .gallery-count{
+    font-family:'IBM Plex Mono', monospace;
+    color:var(--accent);
+    font-size:12px;
+  }
+  .gallery-close{
+    background:rgba(28,43,39,0.06);
+    border:1px solid rgba(28,43,39,0.14);
+    color:var(--ink);
+    border-radius:8px;
+    padding:8px 14px;
+    cursor:pointer;
+    font-size:13px;
+  }
+  .gallery-list{
+    padding:8px 20px 60px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    max-width:640px;
+    margin:0 auto;
+    width:100%;
+  }
+  .gallery-empty{
+    color:var(--muted);
+    text-align:center;
+    margin-top:60px;
+    font-size:14px;
+  }
+  .gallery-item{
+    background:var(--surface);
+    border:1px solid rgba(201,162,75,0.15);
+    border-radius:14px;
+    padding:16px 16px 14px;
+  }
+  .gallery-item-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+  }
+  .gallery-date{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .gallery-delete{
+    background:none;
+    border:none;
+    color:var(--danger);
+    font-size:11.5px;
+    cursor:pointer;
+    font-family:'IBM Plex Mono', monospace;
+    opacity:.75;
+  }
+  .gallery-delete:hover{ opacity:1; }
+  .mini-beads{
+    display:flex;
+    gap:5px;
+  }
+  .mini-bead{
+    width:9.2%;
+    aspect-ratio:1/1;
+    border-radius:6px;
+    border:1.5px solid rgba(0,0,0,0.25);
+    box-shadow:inset 0 1.5px 2px rgba(255,255,255,0.3), inset 0 -2px 3px rgba(0,0,0,0.2);
+  }
+  .mini-bead.empty{
+    background:var(--thread) !important;
+    border-color:rgba(28,43,39,0.1);
+    box-shadow:none;
+  }
+
+  @media (max-width:380px){
+    .palette{ grid-template-columns:repeat(5,1fr); }
+  }
+</style>
+</head>
+<body>
+
+  <div class="eyebrow">Progetta il tuo braccialetto</div>
+  <h1>Idee Braccialetti</h1>
+  <p class="subtitle">Scegli un colore dalla tavolozza, poi tocca una perlina per posizionarlo. Puoi cambiare idea quante volte vuoi prima di inviare.</p>
+
+  <div class="card">
+    <p class="section-label"><span class="num">01</span> Il tuo braccialetto</p>
+    <div class="thread-wrap">
+      <svg class="thread-svg" viewBox="0 0 400 40" preserveAspectRatio="none">
+        <path d="M 0 20 Q 200 34 400 20" stroke="rgba(201,162,75,0.35)" stroke-width="2" fill="none" stroke-dasharray="1 6" stroke-linecap="round"/>
+      </svg>
+      <span class="clasp left"></span>
+      <span class="clasp right"></span>
+      <div class="beads-row" id="beadsRow"></div>
+    </div>
+
+    <p class="section-label" style="margin-top:22px;"><span class="num">02</span> Tavolozza colori</p>
+    <div class="palette" id="palette"></div>
+
+    <div class="actions">
+      <button class="secondary" id="clearBtn">Cancella tutto</button>
+      <button class="primary" id="sendBtn" disabled>Invia il progetto</button>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <button class="admin-trigger" id="adminTrigger" aria-label="area riservata"></button>
+
+  <!-- Password modal -->
+  <div class="modal-overlay" id="passModal">
+    <div class="modal" style="position:relative;">
+      <button class="modal-close-x" id="closePassModal">&times;</button>
+      <h3>Area riservata</h3>
+      <input type="password" id="passInput" placeholder="Password" autocomplete="off">
+      <p class="modal-error" id="passError">Password errata, riprova.</p>
+      <div class="modal-actions">
+        <button class="primary" id="passSubmit" style="flex:1;">Entra</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gallery -->
+  <div class="gallery-overlay" id="gallery">
+    <div class="gallery-header">
+      <div>
+        <div class="gallery-title">Progetti ricevuti</div>
+        <div class="gallery-count" id="galleryCount">0 progetti</div>
+      </div>
+      <button class="gallery-close" id="closeGallery">Chiudi</button>
+    </div>
+    <div class="gallery-list" id="galleryList"></div>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, getDocs, deleteDoc, doc,
+    query, orderBy, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAZmCFVSKoQphvmk735U6R9XjE1rxqIVKQ",
+    authDomain: "idee-braccialetti-d716b.firebaseapp.com",
+    projectId: "idee-braccialetti-d716b",
+    storageBucket: "idee-braccialetti-d716b.firebasestorage.app",
+    messagingSenderId: "1046820268283",
+    appId: "1:1046820268283:web:e6e48ce8ee27fe0b87e85e"
+  };
+
+  const firebaseApp = initializeApp(firebaseConfig);
+  const db = getFirestore(firebaseApp);
+  const progettiRef = collection(db, "progetti");
+
+  const COLORS = [
+    { name:"Arancione",        hex:"#F5821F" },
+    { name:"Arancione scuro",  hex:"#C65D0A" },
+    { name:"Rosa",             hex:"#F4A6C6" },
+    { name:"Rosa scuro",       hex:"#E05A93" },
+    { name:"Rosso",            hex:"#E53E3E" },
+    { name:"Rosso scuro",      hex:"#9B1C1C" },
+    { name:"Celeste",          hex:"#7EC8E8" },
+    { name:"Giallo",           hex:"#F6D743" },
+    { name:"Giallo scuro",     hex:"#D9A400" },
+    { name:"Bianco",           hex:"#FFFFFF" },
+    { name:"Bianco perla",     hex:"#F3EEE3" },
+    { name:"Verde acqua",      hex:"#3FC1B0" },
+    { name:"Verde chiaro",     hex:"#9BCB6B" },
+    { name:"Viola",            hex:"#9B59B6" },
+    { name:"Viola scuro",      hex:"#5E3370" },
+    { name:"Blu chiaro",       hex:"#6FA8DC" },
+    { name:"Verde",            hex:"#4CAF50" },
+  ];
+
+  const SLOT_COUNT = 10;
+  const ADMIN_PASSWORD = "atelier2026"; // <-- cambia questa password nel codice se vuoi
+
+  async function loadDesigns(){
+    const q = query(progettiRef, orderBy('createdAt', 'desc'));
+    const snap = await getDocs(q);
+    return snap.docs.map(d => {
+      const data = d.data();
+      return {
+        id: d.id,
+        colors: data.colors,
+        createdAt: data.createdAt && data.createdAt.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString()
+      };
+    });
+  }
+
+  async function addDesign(colors){
+    await addDoc(progettiRef, { colors, createdAt: serverTimestamp() });
+  }
+
+  async function removeDesign(id){
+    await deleteDoc(doc(db, "progetti", id));
+  }
+
+  let selectedColor = null;      // { name, hex }
+  let braceletSlots = new Array(SLOT_COUNT).fill(null); // each: { name, hex } | null
+
+  const beadsRow = document.getElementById('beadsRow');
+  const paletteEl = document.getElementById('palette');
+  const sendBtn = document.getElementById('sendBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const toast = document.getElementById('toast');
+
+  function showToast(msg, isError){
+    toast.textContent = msg;
+    toast.classList.toggle('error', !!isError);
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=> toast.classList.remove('show'), 3200);
+  }
+
+  function renderPalette(){
+    paletteEl.innerHTML = '';
+    COLORS.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'swatch-btn' + (c.name.toLowerCase().includes('perla') || c.name==='Bianco' ? ' pearl' : '');
+      btn.innerHTML = `<span class="swatch" style="background:${c.hex}"></span><span class="swatch-label">${c.name}</span>`;
+      btn.addEventListener('click', () => {
+        selectedColor = c;
+        document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+      paletteEl.appendChild(btn);
+    });
+  }
+
+  function renderBeads(){
+    beadsRow.innerHTML = '';
+    braceletSlots.forEach((slot, i) => {
+      const div = document.createElement('div');
+      div.className = 'bead-slot' + (slot ? ' filled' : '');
+      if (slot){
+        div.style.background = slot.hex;
+        if (slot.hex.toUpperCase() === '#FFFFFF' || slot.name.toLowerCase().includes('perla')){
+          div.classList.add('pearl-outline');
+        }
+        div.title = slot.name;
+      } else {
+        div.title = 'Vuoto';
+      }
+      div.addEventListener('click', () => {
+        if (!selectedColor){
+          showToast('Scegli prima un colore dalla tavolozza.', true);
+          return;
+        }
+        braceletSlots[i] = { ...selectedColor };
+        renderBeads();
+        updateSendState();
+      });
+      beadsRow.appendChild(div);
+    });
+  }
+
+  function updateSendState(){
+    const anyFilled = braceletSlots.some(s => s !== null);
+    sendBtn.disabled = !anyFilled;
+  }
+
+  clearBtn.addEventListener('click', () => {
+    braceletSlots = new Array(SLOT_COUNT).fill(null);
+    renderBeads();
+    updateSendState();
+  });
+
+  sendBtn.addEventListener('click', async () => {
+    const filledCount = braceletSlots.filter(s => s !== null).length;
+    if (filledCount === 0) return;
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Invio in corso...';
+    try {
+      await addDesign(braceletSlots);
+      showToast('Progetto inviato! Grazie ✨');
+      braceletSlots = new Array(SLOT_COUNT).fill(null);
+      selectedColor = null;
+      document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
+      renderBeads();
+    } catch (err){
+      console.error(err);
+      showToast('Errore durante l\'invio. Controlla la connessione e riprova.', true);
+    } finally {
+      sendBtn.textContent = 'Invia il progetto';
+      updateSendState();
+    }
+  });
+
+  // ---- Admin area ----
+  const adminTrigger = document.getElementById('adminTrigger');
+  const passModal = document.getElementById('passModal');
+  const passInput = document.getElementById('passInput');
+  const passError = document.getElementById('passError');
+  const passSubmit = document.getElementById('passSubmit');
+  const closePassModal = document.getElementById('closePassModal');
+  const gallery = document.getElementById('gallery');
+  const galleryList = document.getElementById('galleryList');
+  const galleryCount = document.getElementById('galleryCount');
+  const closeGallery = document.getElementById('closeGallery');
+
+  adminTrigger.addEventListener('click', () => {
+    passInput.value = '';
+    passError.classList.remove('show');
+    passModal.classList.add('show');
+    setTimeout(()=>passInput.focus(), 50);
+  });
+  closePassModal.addEventListener('click', () => passModal.classList.remove('show'));
+  passModal.addEventListener('click', (e) => { if (e.target === passModal) passModal.classList.remove('show'); });
+
+  passInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') passSubmit.click(); });
+
+  passSubmit.addEventListener('click', () => {
+    if (passInput.value === ADMIN_PASSWORD){
+      passModal.classList.remove('show');
+      openGallery();
+    } else {
+      passError.classList.add('show');
+    }
+  });
+
+  async function openGallery(){
+    gallery.classList.add('show');
+    galleryList.innerHTML = '<p class="gallery-empty">Caricamento...</p>';
+    try {
+      const items = await loadDesigns();
+      galleryCount.textContent = items.length + (items.length === 1 ? ' progetto' : ' progetti');
+      renderGalleryItems(items);
+    } catch (err){
+      console.error(err);
+      galleryList.innerHTML = '<p class="gallery-empty">Errore nel caricamento dei progetti. Controlla la connessione.</p>';
+    }
+  }
+
+  function renderGalleryItems(items){
+    galleryList.innerHTML = '';
+    if (items.length === 0){
+      galleryList.innerHTML = '<p class="gallery-empty">Nessun progetto ricevuto per ora.</p>';
+      return;
+    }
+    items.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'gallery-item';
+      const dateStr = new Date(item.createdAt).toLocaleString('it-IT', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+      const beadsHtml = (item.colors || []).map(c => {
+        if (!c) return '<div class="mini-bead empty"></div>';
+        return `<div class="mini-bead" style="background:${c.hex}" title="${c.name}"></div>`;
+      }).join('');
+      card.innerHTML = `
+        <div class="gallery-item-top">
+          <span class="gallery-date">${dateStr}</span>
+          <button class="gallery-delete" data-id="${item.id}">Elimina</button>
+        </div>
+        <div class="mini-beads">${beadsHtml}</div>
+      `;
+      card.querySelector('.gallery-delete').addEventListener('click', async (e) => {
+        const id = e.target.getAttribute('data-id');
+        e.target.disabled = true;
+        e.target.textContent = '...';
+        try {
+          await removeDesign(id);
+          card.remove();
+          const remaining = galleryList.querySelectorAll('.gallery-item').length;
+          galleryCount.textContent = remaining + (remaining === 1 ? ' progetto' : ' progetti');
+          if (remaining === 0){
+            galleryList.innerHTML = '<p class="gallery-empty">Nessun progetto ricevuto per ora.</p>';
+          }
+        } catch(err){
+          console.error(err);
+          e.target.disabled = false;
+          e.target.textContent = 'Elimina';
+          showToast('Errore durante l\'eliminazione. Riprova.', true);
+        }
+      });
+      galleryList.appendChild(card);
+    });
+  }
+
+  closeGallery.addEventListener('click', () => gallery.classList.remove('show'));
+
+  // init
+  renderPalette();
+  renderBeads();
+  updateSendState();
+</script>
+
+</body>
+</html>
